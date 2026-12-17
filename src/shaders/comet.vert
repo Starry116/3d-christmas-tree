@@ -1,5 +1,14 @@
 // OWNER: agent-b
-// Phase 0 placeholder. Not wired. Do not sample a video texture.
+attribute float aAlong;
+attribute float aAcross;
+attribute vec3 aColor;
+varying float vAlong;
+varying float vAcross;
+varying vec3 vColor;
+
 void main() {
-  gl_Position = vec4(0.0);
+  vAlong = aAlong;
+  vAcross = aAcross;
+  vColor = aColor;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }

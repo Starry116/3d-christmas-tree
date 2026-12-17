@@ -1,5 +1,7 @@
 // OWNER: agent-b
-// Phase 0 placeholder. Not wired. Do not sample a video texture.
+varying vec2 vUv;
+
 void main() {
-  gl_Position = vec4(0.0);
+  vUv = position.xy * 0.5 + 0.5;
+  gl_Position = vec4(position.xy, 0.999, 1.0);
 }
