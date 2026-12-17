@@ -35,7 +35,7 @@ export function createExperience(parent: HTMLElement): ExperienceHandle {
     scene,
     ui,
     start() {
-      // Phase 0 stays on the conservative profile. DeviceDetector does not upgrade it.
+      // start() writes DeviceDetector's ceiling. The active profile stays conservative until the manager tier changes.
       const ready = scene.mount()
       if (!ready) return
       controller.start(scene.context)
