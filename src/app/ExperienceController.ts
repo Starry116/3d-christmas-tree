@@ -7,6 +7,8 @@
 import { DEFAULT_BLESSING } from '../core/blessings'
 import type { CameraRig } from '../core/CameraRig'
 import { acceptFrameDelta } from '../core/frameTime'
+import { DeviceDetector } from '../performance/DeviceDetector'
+import { PerformanceManager } from '../performance/PerformanceManager'
 import { getQualityProfile } from '../performance/QualityProfiles'
 import type { ShareAttempt, ShareMethod } from '../core/shareContract'
 import type { ExperienceState, GiftAnchorPhase, IntroTimeline, ShotId } from '../types/experience'
@@ -117,6 +119,8 @@ export class ExperienceController {
 
   start(context?: SceneContext): void {
     if (this.state !== 'loading') return
+    this.applyDetectedCeiling()
+    this.publishPerformanceProfile()
     for (const module of this.modules) {
       module.setQuality(this.profile)
       if (context) module.mount(context)
@@ -138,6 +142,7 @@ export class ExperienceController {
     }
     this.syncAux()
     for (const module of this.modules) module.update(this.sceneElapsed, accepted.dt)
+    this.publishPerformanceProfile()
   }
 
   skip(): boolean {
@@ -202,6 +207,26 @@ export class ExperienceController {
     for (const module of this.modules) module.setQuality(next)
     this.bus.emit('quality:changed', { previous, profile: next })
     this.qualityListener?.(next)
+  }
+
+  /** Startup ceiling. Does not raise the conservative profile by itself. */
+  private applyDetectedCeiling(): void {
+    const detector = this.byId.get('device-detector')
+    const manager = this.byId.get('performance-manager')
+    if (!(detector instanceof DeviceDetector) || !(manager instanceof PerformanceManager)) return
+    manager.setCeiling(detector.snapshot().tier)
+  }
+
+  /**
+   * Hand the manager tier to setQuality only when it changed.
+   * Unchanged frames return before any module setQuality call.
+   */
+  private publishPerformanceProfile(): void {
+    const manager = this.byId.get('performance-manager')
+    if (!(manager instanceof PerformanceManager)) return
+    const name = manager.currentProfile()
+    if (name === this.profile.name) return
+    this.setQuality(name)
   }
 
   dispose(): void {

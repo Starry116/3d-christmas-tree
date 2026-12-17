@@ -49,6 +49,7 @@ export const OWNERSHIP = {
     'tests/state-machine.test.ts',
     'tests/intro-director.test.ts',
     'tests/quality-profile.test.ts',
+    'tests/performance-wiring.test.ts',
     'tests/camera-rig.test.ts',
     'tests/frame-time.test.ts',
     'tests/ownership.test.ts',
