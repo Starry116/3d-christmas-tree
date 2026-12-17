@@ -26,6 +26,19 @@ export interface SceneManagerOptions {
 
 const FALLBACK_MESSAGE = '当前浏览器不支持 WebGL2，无法显示 Starlight Christmas。'
 
+/** Scene actions for modules. skip() goes through ExperienceController.skip(), which calls IntroDirector.skip(). */
+export function bindSceneActions(controller: ExperienceController): Pick<
+  SceneContext,
+  'skip' | 'openGift' | 'showBlessing' | 'closeBlessing'
+> {
+  return {
+    skip: () => controller.skip(),
+    openGift: (source) => controller.openGift(source),
+    showBlessing: () => controller.showBlessing(),
+    closeBlessing: () => controller.closeBlessing(),
+  }
+}
+
 export class SceneManager {
   readonly scene = new THREE.Scene()
   readonly cameraManager = new CameraManager()
@@ -67,6 +80,7 @@ export class SceneManager {
       getExperienceState: () => controller.getState(),
       getGiftAnchorPhase: () => controller.getGiftAnchorPhase(),
       getElapsed: () => controller.getElapsed(),
+      ...bindSceneActions(controller),
     }
   }
 
