@@ -1,12 +1,12 @@
 /**
  * OWNER: agent-d.
  * Field names are frozen by the controller.
- * Numbers are the spec's initial budgets, taken at the low end of each band.
- * enableBloom stays false until a real device records a pass.
- * This file does not store measured FPS.
+ * Counts are the spec's initial design budgets, taken at the low end of each band.
+ * They are not measured frame rates. enableBloom stays false until a real device records a pass.
+ * QualityProfile has no starburst count; concurrent fireworks live beside the profile.
  */
 
-import type { QualityProfile, QualityProfileName } from '../types/performance'
+import { QUALITY_NAMES, type QualityProfile, type QualityProfileName } from '../types/performance'
 
 export const QualityProfiles: Record<QualityProfileName, QualityProfile> = {
   low: {
@@ -65,6 +65,48 @@ export const MAX_CONCURRENT_FIREWORKS: Record<QualityProfileName, number> = {
 
 export const CONSERVATIVE_PROFILE_NAME: QualityProfileName = 'low'
 
+const BUDGET_FIELDS = [
+  'treeParticleCount',
+  'ambientParticleCount',
+  'snowParticleCount',
+  'fireworkParticleCount',
+  'pixelRatioCap',
+] as const satisfies readonly (keyof QualityProfile)[]
+
 export function getQualityProfile(name: QualityProfileName): QualityProfile {
   return QualityProfiles[name]
+}
+
+export function profileRank(name: QualityProfileName): number {
+  const index = QUALITY_NAMES.indexOf(name)
+  return index < 0 ? 0 : index
+}
+
+export function adjacentProfile(name: QualityProfileName, direction: -1 | 1): QualityProfileName {
+  const next = Math.min(QUALITY_NAMES.length - 1, Math.max(0, profileRank(name) + direction))
+  return QUALITY_NAMES[next] ?? name
+}
+
+/** Tree, starfield, snow, and one firework burst. Starburst is not on QualityProfile. */
+export function totalParticleBudget(profile: QualityProfile): number {
+  return (
+    profile.treeParticleCount +
+    profile.ambientParticleCount +
+    profile.snowParticleCount +
+    profile.fireworkParticleCount
+  )
+}
+
+export function budgetsAreMonotonic(
+  profiles: Record<QualityProfileName, QualityProfile> = QualityProfiles,
+): boolean {
+  for (let index = 1; index < QUALITY_NAMES.length; index += 1) {
+    const previous = profiles[QUALITY_NAMES[index - 1] ?? 'low']
+    const current = profiles[QUALITY_NAMES[index] ?? 'low']
+    for (const field of BUDGET_FIELDS) {
+      if (current[field] < previous[field]) return false
+    }
+    if (current.targetFps < previous.targetFps) return false
+  }
+  return true
 }
