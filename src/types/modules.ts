@@ -21,6 +21,11 @@ export interface SceneContext {
   getExperienceState: () => ExperienceState
   getGiftAnchorPhase: () => GiftAnchorPhase
   getElapsed: () => number
+  /** Production intro skip. Calls the controller path that uses IntroDirector.skip(). */
+  skip: () => boolean
+  openGift: (source: 'raycast' | 'html') => boolean
+  showBlessing: () => boolean
+  closeBlessing: () => boolean
 }
 
 /**

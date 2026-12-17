@@ -21,6 +21,11 @@ const LANDSCAPE_LIFT = 0.02
 
 export class CameraRig {
   private introProgress = 0
+  /** Degrees from interaction:rotate. TouchController already limits these. */
+  private userYawDeg = 0
+  private userPitchDeg = 0
+  /** Scale from interaction:zoom. 1 keeps the portrait dolly. */
+  private userZoom = 1
   private framing: CameraFraming = {
     orientation: 'portrait',
     fov: PORTRAIT_FOV,
@@ -37,6 +42,17 @@ export class CameraRig {
       return
     }
     this.introProgress = Math.min(1, Math.max(0, progress))
+  }
+
+  setUserOrientation(yawDeg: number, pitchDeg: number): void {
+    if (!Number.isFinite(yawDeg) || !Number.isFinite(pitchDeg)) return
+    this.userYawDeg = yawDeg
+    this.userPitchDeg = pitchDeg
+  }
+
+  setUserZoom(scale: number): void {
+    if (!Number.isFinite(scale) || scale <= 0) return
+    this.userZoom = scale
   }
 
   getFraming(): CameraFraming {
@@ -64,7 +80,15 @@ export class CameraRig {
     camera.aspect = layout.aspect > 0 ? layout.aspect : 1
     camera.near = 0.1
     camera.far = 80
-    camera.position.set(0, lookY, distance)
+    const yaw = THREE.MathUtils.degToRad(this.userYawDeg)
+    const pitch = THREE.MathUtils.degToRad(this.userPitchDeg)
+    const radius = distance / this.userZoom
+    const cosPitch = Math.cos(pitch)
+    camera.position.set(
+      radius * Math.sin(yaw) * cosPitch,
+      lookY + radius * Math.sin(pitch),
+      radius * Math.cos(yaw) * cosPitch,
+    )
     camera.lookAt(0, lookY, 0)
     camera.updateProjectionMatrix()
 

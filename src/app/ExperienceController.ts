@@ -69,6 +69,7 @@ export class ExperienceController {
   private completionEmitted = false
   private cameraRig: CameraRig | null = null
   private qualityListener: ((profile: QualityProfile) => void) | null = null
+  private readonly stopListening: Array<() => void>
 
   constructor(options: ExperienceControllerOptions) {
     this.bus = options.bus
@@ -77,6 +78,14 @@ export class ExperienceController {
     this.profile = options.profile ?? getQualityProfile('low')
     this.timeline = this.director.current().timeline
     for (const module of this.modules) this.byId.set(module.id, module)
+    this.stopListening = [
+      this.bus.on('interaction:rotate', (payload) => {
+        this.cameraRig?.setUserOrientation(payload.yawDeg, payload.pitchDeg)
+      }),
+      this.bus.on('interaction:zoom', (payload) => {
+        this.cameraRig?.setUserZoom(payload.scale)
+      }),
+    ]
   }
 
   getState(): ExperienceState {
@@ -230,6 +239,8 @@ export class ExperienceController {
   }
 
   dispose(): void {
+    for (const stop of this.stopListening) stop()
+    this.stopListening.length = 0
     for (const module of this.modules) module.dispose()
   }
 
