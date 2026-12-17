@@ -106,7 +106,6 @@ export class ShareManager extends StubVisualModule {
 
   request(method: ShareMethod, blessingVisible: boolean): ShareAttempt {
     if (!blessingVisible) return { ok: false, status: 'blessing-required', method }
-    if (typeof document !== 'undefined') void this.perform(method)
     return {
       ok: false,
       status: 'not-implemented',
@@ -155,11 +154,6 @@ export class ShareManager extends StubVisualModule {
       if (this.triggerDownload(blob)) this.emitCompleted('save-png')
       return blob
     }
-  }
-
-  private async perform(method: ShareMethod): Promise<void> {
-    if (method === 'system-share') await this.shareWithSystem()
-    else await this.saveToDevice()
   }
 
   private async blobFromCanvas(): Promise<Blob | null> {
