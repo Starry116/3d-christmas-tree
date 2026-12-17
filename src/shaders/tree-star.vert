@@ -1,5 +1,14 @@
 // OWNER: agent-a
-// Phase 0 placeholder. Not wired. Do not sample a video texture.
+// Faceted star, or a camera-facing halo when the mesh is the glow plane.
+
+varying vec3 vNormal;
+varying vec3 vWorld;
+varying vec2 vUv;
+
 void main() {
-  gl_Position = vec4(0.0);
+  vUv = uv;
+  vec4 world = modelMatrix * vec4(position, 1.0);
+  vWorld = world.xyz;
+  vNormal = normalize(mat3(modelMatrix) * normal);
+  gl_Position = projectionMatrix * viewMatrix * world;
 }

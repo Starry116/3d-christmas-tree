@@ -1,5 +1,14 @@
 // OWNER: agent-a
-// Phase 0 placeholder. Not wired. Do not sample a video texture.
+// Ribbon width is baked into position. along 0 is the top of the tree.
+
+attribute float aAlong;
+attribute float aAcross;
+
+varying float vAlong;
+varying float vAcross;
+
 void main() {
-  gl_Position = vec4(0.0);
+  vAlong = aAlong;
+  vAcross = aAcross;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }
