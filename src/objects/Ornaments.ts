@@ -1,0 +1,13 @@
+/**
+ * OWNER: agent-a.
+ * Phase 0 stub. mount draws nothing. Intro timing stays in IntroDirector.
+ * Do not add setTimeout or setInterval.
+ */
+
+import { StubVisualModule } from '../core/stubModule'
+
+export class Ornaments extends StubVisualModule {
+  constructor() {
+    super('ornaments')
+  }
+}
