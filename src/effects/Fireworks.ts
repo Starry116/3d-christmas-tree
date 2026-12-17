@@ -31,20 +31,25 @@ export interface FireworkCue {
   life: number
 }
 
+/**
+ * Progress is inside fireworks-showcase (11.2s to the container end).
+ * Shells: left ~11.5s, right ~12.7s, last shell ~15.7s, particles done by ~17.5s.
+ * Low tier keeps the windows from overlapping. High tier may overlap a pair.
+ */
 export function fireworkCues(concurrent: number): FireworkCue[] {
   if (concurrent >= 2) {
     return [
       { id: 0, at: 0.034, side: -1, life: 0.2 },
-      { id: 1, at: 0.204, side: 1, life: 0.22 },
-      { id: 2, at: 0.55, side: -1, life: 0.18 },
-      { id: 3, at: 0.6, side: 1, life: 0.18 },
+      { id: 1, at: 0.17, side: 1, life: 0.22 },
+      { id: 2, at: 0.45, side: -1, life: 0.18 },
+      { id: 3, at: 0.51, side: 1, life: 0.2 },
     ]
   }
   return [
-    { id: 0, at: 0.034, side: -1, life: 0.17 },
-    { id: 1, at: 0.21, side: 1, life: 0.18 },
-    { id: 2, at: 0.42, side: -1, life: 0.16 },
-    { id: 3, at: 0.64, side: 1, life: 0.16 },
+    { id: 0, at: 0.034, side: -1, life: 0.134 },
+    { id: 1, at: 0.17, side: 1, life: 0.168 },
+    { id: 2, at: 0.348, side: -1, life: 0.158 },
+    { id: 3, at: 0.51, side: 1, life: 0.2 },
   ]
 }
 
